@@ -1,0 +1,477 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system: WARM PRODUCT MINIMAL (Fourmula-inspired)
+ *
+ * Soft off-white canvas, near-black ink, single warm-orange accent.
+ * Rounded corners, hairline borders, generous whitespace, refined sans.
+ * Subtle elevation allowed (soft shadows). No grids, no neon, no terminal.
+ */
+
+
+@theme inline {
+  /* Modern square — small, crisp radii. Pills (rounded-full) remain pills. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 14px;
+  --radius-4xl: 16px;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Inter Tight", "Inter", ui-sans-serif, system-ui, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Inter Tight", "Inter", ui-sans-serif, system-ui, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --radius: 10px;
+
+  /* Pure white canvas, deep ink */
+  --background: oklch(1 0 0);             /* pure white */
+  --foreground: oklch(0.16 0.01 60);      /* near-black */
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.01 60);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.01 60);
+
+  --primary: oklch(0.16 0.01 60);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.975 0.003 80);
+  --secondary-foreground: oklch(0.16 0.01 60);
+  --muted: oklch(0.975 0.003 80);
+  --muted-foreground: oklch(0.48 0.01 60);
+  --accent: oklch(0.685 0.197 41.5);      /* #FF6B02 */
+  --accent-foreground: oklch(1 0 0);
+
+  --destructive: oklch(0.55 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
+
+  --border: oklch(0.92 0.004 80);
+  --input: oklch(0.92 0.004 80);
+  --ring: oklch(0.685 0.197 41.5);
+
+  --chart-1: oklch(0.685 0.197 41.5);
+  --chart-2: oklch(0.30 0.01 60);
+  --chart-3: oklch(0.55 0.01 60);
+  --chart-4: oklch(0.75 0.01 60);
+  --chart-5: oklch(0.88 0.005 80);
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.16 0.01 60);
+  --sidebar-primary: oklch(0.16 0.01 60);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.97 0.003 80);
+  --sidebar-accent-foreground: oklch(0.16 0.01 60);
+  --sidebar-border: oklch(0.94 0.004 80);
+  --sidebar-ring: oklch(0.685 0.197 41.5);
+
+  /* App surfaces */
+  --sidebar-bg: oklch(1 0 0);
+  --chip-bg: oklch(0.955 0.003 80);
+  --surface-1: oklch(0.985 0.003 80);
+  --surface-2: oklch(0.95 0.004 80);
+  --border-soft: oklch(0.94 0.004 80);
+  --dot-color: oklch(0.16 0.01 60 / 0.18);
+
+  /* Accent — #FF6B02 */
+  --accent-orange: #FF6B02;
+  --accent-orange-soft: oklch(0.93 0.06 50);
+  --neon: #FF6B02;                        /* alias for legacy refs */
+  --neon-foreground: oklch(1 0 0);
+
+  --brand: oklch(0.18 0.01 60);
+  --brand-2: var(--accent-orange);
+  --brand-foreground: oklch(1 0 0);
+  --gradient-brand: linear-gradient(135deg, oklch(0.18 0.01 60), var(--accent-orange));
+  --like: var(--accent-orange);
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.03), 0 6px 20px rgb(0 0 0 / 0.035);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.03), 0 14px 40px rgb(0 0 0 / 0.06);
+  --shadow-pop: 0 10px 40px rgb(0 0 0 / 0.10);
+
+  --surface-tile: oklch(0.97 0.003 80);
+  --ring-soft: oklch(0.16 0.01 60 / 0.06);
+}
+
+.dark {
+  /* Editorial near-black canvas with a faint warm tint (reference image) */
+  --background: oklch(0.155 0.008 50);
+  --foreground: oklch(0.96 0.005 70);
+
+  --card: oklch(0.195 0.008 50);
+  --card-foreground: oklch(0.96 0.005 70);
+  --popover: oklch(0.20 0.008 50);
+  --popover-foreground: oklch(0.96 0.005 70);
+
+  --primary: oklch(0.96 0.005 70);
+  --primary-foreground: oklch(0.155 0.008 50);
+  --secondary: oklch(0.235 0.008 50);
+  --secondary-foreground: oklch(0.96 0.005 70);
+  --muted: oklch(0.235 0.008 50);
+  --muted-foreground: oklch(0.66 0.012 60);
+  --accent: oklch(0.685 0.197 41.5);
+  --accent-foreground: oklch(1 0 0);
+
+  --destructive: oklch(0.65 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
+
+  --border: oklch(0.275 0.008 50);
+  --input: oklch(0.275 0.008 50);
+  --ring: oklch(0.685 0.197 41.5);
+
+  --sidebar: oklch(0.135 0.008 50);
+  --sidebar-foreground: oklch(0.96 0.005 70);
+  --sidebar-primary: oklch(0.96 0.005 70);
+  --sidebar-primary-foreground: oklch(0.155 0.008 50);
+  --sidebar-accent: oklch(0.22 0.008 50);
+  --sidebar-accent-foreground: oklch(0.96 0.005 70);
+  --sidebar-border: oklch(0.255 0.008 50);
+
+  --sidebar-bg: oklch(0.135 0.008 50);
+  --chip-bg: oklch(0.225 0.008 50);
+  --surface-1: oklch(0.195 0.008 50);
+  --surface-2: oklch(0.235 0.008 50);
+  --border-soft: oklch(0.255 0.008 50);
+  --dot-color: oklch(0.96 0.005 70 / 0.16);
+
+  --accent-orange: #FF6B02;
+  --accent-orange-soft: oklch(0.42 0.14 41.5);
+  --neon: #FF6B02;
+  --neon-foreground: oklch(1 0 0);
+
+  --brand: oklch(0.96 0.005 70);
+  --brand-2: var(--accent-orange);
+  --brand-foreground: oklch(0.155 0.008 50);
+  --gradient-brand: linear-gradient(135deg, oklch(0.96 0.005 70), var(--accent-orange));
+
+  --surface-tile: oklch(0.225 0.008 50);
+  --ring-soft: oklch(0.96 0.005 70 / 0.10);
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.35);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 40px rgb(0 0 0 / 0.45);
+  --shadow-pop: 0 10px 40px rgb(0 0 0 / 0.55);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    font-weight: 500;
+  }
+
+  /* Legacy aliases — keep modern tone */
+  .font-serif { font-family: var(--font-display) !important; font-style: normal !important; }
+  .italic { font-style: normal !important; }
+
+  .tabular-nums {
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+  kbd, code {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum";
+  }
+
+  ::selection {
+    background: var(--accent-orange);
+    color: oklch(1 0 0);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-orange);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  input, textarea, select { font-family: inherit; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--foreground) 18%, transparent);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* Soft section eyebrow — lowercase, subtle tracking */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--color-muted-foreground);
+  font-weight: 500;
+}
+@utility tech-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--color-muted-foreground);
+  font-weight: 500;
+}
+
+/* Dot lattice background — subtle 2D point grid (Fourmula-style) */
+@utility dot-grid {
+  background-color: var(--color-background);
+  background-image: radial-gradient(var(--dot-color, oklch(0.16 0.01 60 / 0.18)) 1px, transparent 1px);
+  background-size: 18px 18px;
+  background-position: 0 0;
+}
+@utility dot-grid-fade {
+  position: relative;
+}
+@utility dot-grid-soft {
+  background-image: radial-gradient(oklch(0.16 0.01 60 / 0.10) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@utility hr-thick {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--color-border);
+  border: 0;
+}
+
+@utility neon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  background: var(--accent-orange);
+  color: oklch(1 0 0);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+@utility live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent-orange);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent-orange) 18%, transparent);
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@utility soft-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-soft);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@keyframes mv-shimmer {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+  50% { transform: translate(2%, -2%) scale(1.05); opacity: 0.6; }
+}
+
+@keyframes eqbar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes wave {
+  0%   { transform: scaleY(0.35); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+/* Modern square tile — soft, photo-friendly */
+@utility tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  background: var(--surface-tile);
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 8px 28px rgb(0 0 0 / 0.04);
+}
+
+/* Big editorial number, mono numerals */
+@utility numeral-xl {
+  font-family: var(--font-display);
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+/* Full-width rounded promo banner */
+@utility cta-banner {
+  position: relative;
+  border-radius: 20px;
+  background: var(--accent-orange);
+  color: oklch(1 0 0);
+  overflow: hidden;
+}
+
+/* Pill segmented control container */
+@utility seg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  border: 1px solid var(--border-soft);
+}
+
+/* Editorial display headline — Inter Tight, tight tracking */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+@utility display-xl { font-size: clamp(48px, 7.2vw, 88px); letter-spacing: -0.04em; line-height: 0.92; }
+@utility display-lg { font-size: clamp(40px, 5.4vw, 64px); letter-spacing: -0.035em; line-height: 0.95; }
+@utility display-md { font-size: clamp(28px, 3.6vw, 44px); letter-spacing: -0.03em; line-height: 1; }
+@utility display-hero {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 6.4vw, 88px);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-weight: 500;
+}
+
+/* All-caps small label with tracking */
+@utility kicker {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+  font-weight: 500;
+}
+
+/* Hairline rule */
+@utility hairline {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Dark pill chip — used in hero kickers */
+@utility chip-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  background: var(--color-foreground);
+  color: var(--color-background);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Section spacing */
+@utility section-y {
+  padding-top: clamp(56px, 8vw, 120px);
+  padding-bottom: clamp(56px, 8vw, 120px);
+}
+
+/* Reusable square icon button — 32x32, subtle hover + focus ring */
+@utility icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  color: var(--color-muted-foreground);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+@utility icon-btn-sm {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 6px;
+  color: var(--color-muted-foreground);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+/* Horizontal scroll with hidden scrollbar (used by chip rails) */
+@utility scroll-x-clean {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scroll-x-clean::-webkit-scrollbar { display: none; }
+
