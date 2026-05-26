@@ -1,13 +1,14 @@
-// Deterministic SVG waveform — same seed always produces the same shape.
+// Deterministic SVG waveform. The same seed always produces the same shape.
 // Used inside NumberedCard and as a generic track thumbnail.
 
 interface Props {
   seed: string;
   bars?: number;
   className?: string;
-  // When true, paint with the accent orange + tiny dot overlay (the "NEW" variant).
+  // When true, render the richer accent treatment used by starter cards.
   accent?: boolean;
   height?: number;
+  showProgress?: boolean;
 }
 
 function seededPRNG(seed: string) {
@@ -31,27 +32,22 @@ export function WaveformThumb({
   className = "",
   accent = false,
   height = 64,
+  showProgress = false,
 }: Props) {
   const rand = seededPRNG(seed);
+  const seedValue = Math.abs(seed.split("").reduce((a, c) => a + c.charCodeAt(0), 0));
 
-  // Musical waveform: gentle global envelope + a few overlapping sine harmonics
-  // + occasional transients. Produces a balanced, rhythmic shape rather than noise.
   const heights = Array.from({ length: bars }, (_, i) => {
     const t = bars <= 1 ? 0 : i / (bars - 1);
-    // Soft S-curve envelope so edges fade in/out elegantly.
     const envelope =
-      0.55 +
-      0.45 * Math.sin(Math.PI * t) *
-        (0.85 + 0.15 * Math.sin(Math.PI * 2 * t + rand() * 0.3));
-    // Layered harmonics for a musical rhythm.
+      0.5 + 0.5 * Math.sin(Math.PI * t) * (0.84 + 0.16 * Math.sin(Math.PI * 2 * t + rand() * 0.3));
     const harmonic =
-      0.62 +
-      0.22 * Math.sin((t * 6.2 + rand() * 0.4) * Math.PI) +
-      0.14 * Math.sin((t * 13.7 + rand() * 0.6) * Math.PI) +
+      0.58 +
+      0.23 * Math.sin((t * 6.2 + rand() * 0.4) * Math.PI) +
+      0.15 * Math.sin((t * 13.7 + rand() * 0.6) * Math.PI) +
       0.08 * Math.sin((t * 24.3 + rand() * 0.8) * Math.PI);
-    // Sparse beat transients.
-    const beat = rand() > 0.84 ? 0.18 + rand() * 0.18 : 0;
-    return Math.max(0.14, Math.min(1, envelope * harmonic + beat));
+    const beat = rand() > 0.84 ? 0.2 + rand() * 0.18 : 0;
+    return Math.max(0.12, Math.min(1, envelope * harmonic + beat));
   });
 
   const barW = 2;
@@ -59,23 +55,61 @@ export function WaveformThumb({
   const step = barW + gap;
   const width = bars * step;
   const mid = height / 2;
-  const gradId = `wf-grad-${Math.abs(seed.split("").reduce((a, c) => a + c.charCodeAt(0), 0))}`;
+  const progress = accent ? 0.58 + (seedValue % 18) / 100 : 0.54;
+  const progressX = width * progress;
+  const gradId = `wf-grad-${seedValue}`;
+  const energyGradId = `wf-energy-${seedValue}`;
+  const fadeId = `wf-fade-${seedValue}`;
+
+  const upperPath = heights
+    .map((h, i) => {
+      const x = i * step + barW / 2;
+      const y = mid - h * (height * 0.34);
+      return `L ${x.toFixed(2)} ${y.toFixed(2)}`;
+    })
+    .join(" ");
+  const lowerPath = heights
+    .slice()
+    .reverse()
+    .map((h, reverseIndex) => {
+      const i = heights.length - 1 - reverseIndex;
+      const x = i * step + barW / 2;
+      const y = mid + h * (height * 0.34);
+      return `L ${x.toFixed(2)} ${y.toFixed(2)}`;
+    })
+    .join(" ");
 
   return (
     <div className={`relative w-full ${className}`} style={{ height }}>
+      {accent && (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-x-1 top-1/2 h-px -translate-y-1/2 bg-foreground/[0.07]"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 rounded-[inherit] opacity-60"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent-orange) 10%, transparent) 45%, transparent)",
+            }}
+          />
+        </>
+      )}
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
-        className="absolute inset-0 w-full h-full"
+        className="absolute inset-0 h-full w-full"
         aria-hidden
       >
         <defs>
           <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
             {accent ? (
               <>
-                <stop offset="0%" stopColor="#ffb05a" />
-                <stop offset="50%" stopColor="#ff7a2b" />
-                <stop offset="100%" stopColor="#e85d18" />
+                <stop offset="0%" stopColor="#ffbd72" />
+                <stop offset="48%" stopColor="#ff6b02" />
+                <stop offset="100%" stopColor="#d94a12" />
               </>
             ) : (
               <>
@@ -84,81 +118,83 @@ export function WaveformThumb({
               </>
             )}
           </linearGradient>
+          <linearGradient id={energyGradId} x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stopColor="var(--accent-orange)" stopOpacity="0.06" />
+            <stop offset="48%" stopColor="var(--accent-orange)" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="var(--accent-orange)" stopOpacity="0.02" />
+          </linearGradient>
+          <linearGradient id={fadeId} x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stopColor="white" stopOpacity="0.24" />
+            <stop offset="9%" stopColor="white" stopOpacity="1" />
+            <stop offset="88%" stopColor="white" stopOpacity="1" />
+            <stop offset="100%" stopColor="white" stopOpacity="0.3" />
+          </linearGradient>
+          <mask id={`${fadeId}-mask`}>
+            <rect width={width} height={height} fill={`url(#${fadeId})`} />
+          </mask>
         </defs>
 
-        {/* Center baseline */}
         <line
           x1="0"
           x2={width}
           y1={mid}
           y2={mid}
           stroke={accent ? "var(--accent-orange)" : "currentColor"}
-          strokeOpacity={accent ? 0.18 : 0.1}
+          strokeOpacity={accent ? 0.22 : 0.1}
           strokeWidth="0.6"
         />
 
-        {/* Glow halo behind the bars (accent only) */}
-        {accent &&
-          heights.map((h, i) => {
-            const barH = h * (height - 4);
-            return (
-              <rect
-                key={`glow-${i}`}
-                x={i * step - 0.4}
-                y={mid - barH / 2 - 1}
-                width={barW + 0.8}
-                height={barH + 2}
-                rx={1.4}
-                fill="var(--accent-orange)"
-                opacity="0.18"
-              />
-            );
-          })}
+        {accent && (
+          <path
+            d={`M 0 ${mid} ${upperPath} L ${width} ${mid} ${lowerPath} Z`}
+            fill={`url(#${energyGradId})`}
+            mask={`url(#${fadeId}-mask)`}
+          />
+        )}
 
-        {/* Bars — mirrored around center for a true audio look */}
         {heights.map((h, i) => {
           const barH = h * (height - 4);
+          const x = i * step;
+          const isPlayed = x <= progressX;
           return (
             <rect
               key={i}
-              x={i * step}
+              x={x}
               y={mid - barH / 2}
               width={barW}
               height={barH}
               rx={barW / 2}
               fill={`url(#${gradId})`}
-              opacity={accent ? 0.95 : 0.7}
+              mask={`url(#${fadeId}-mask)`}
+              opacity={accent ? (isPlayed ? 0.98 : 0.36) : 0.7}
             />
           );
         })}
 
-        {/* Subtle reflection underneath (accent only) */}
-        {accent &&
-          heights.map((h, i) => {
-            const barH = h * (height - 4) * 0.35;
-            return (
-              <rect
-                key={`reflect-${i}`}
-                x={i * step}
-                y={mid + (h * (height - 4)) / 2 + 0.5}
-                width={barW}
-                height={barH}
-                rx={barW / 2}
-                fill="var(--accent-orange)"
-                opacity="0.12"
-              />
-            );
-          })}
+        {accent && showProgress && (
+          <>
+            <line
+              x1={progressX}
+              x2={progressX}
+              y1="8"
+              y2={height - 8}
+              stroke="var(--accent-orange)"
+              strokeOpacity="0.85"
+              strokeWidth="1"
+            />
+            <circle cx={progressX} cy={mid} r="2.8" fill="var(--accent-orange)" />
+            <circle cx={progressX} cy={mid} r="6.4" fill="var(--accent-orange)" opacity="0.12" />
+          </>
+        )}
       </svg>
 
       {accent && (
         <div
           aria-hidden
-          className="absolute inset-0 opacity-25 pointer-events-none mix-blend-overlay"
+          className="pointer-events-none absolute inset-0 opacity-[0.16] mix-blend-multiply"
           style={{
             backgroundImage:
-              "radial-gradient(var(--accent-orange) 0.8px, transparent 0.8px)",
-            backgroundSize: "7px 7px",
+              "repeating-linear-gradient(90deg, transparent 0 8px, color-mix(in oklab, var(--foreground) 18%, transparent) 8px 9px)",
           }}
         />
       )}

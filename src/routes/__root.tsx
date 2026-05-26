@@ -1,6 +1,8 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { initTheme } from "@/hooks/use-theme";
+import { AuthDialog } from "@/components/AuthDialog";
+import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
@@ -39,10 +41,17 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Vibe Studio — From idea to sound" },
-      { name: "description", content: "Compose songs, music videos and visuals from a single line of language. AI music studio for creators." },
+      {
+        name: "description",
+        content:
+          "Compose songs, music videos and visuals from a single line of language. AI music studio for creators.",
+      },
       { name: "author", content: "Vibe Studio" },
       { property: "og:title", content: "Vibe Studio — From idea to sound" },
-      { property: "og:description", content: "Compose songs, music videos and visuals from a single line of language." },
+      {
+        property: "og:description",
+        content: "Compose songs, music videos and visuals from a single line of language.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Vibe Studio" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -79,9 +88,10 @@ function RootComponent() {
     initTheme();
   }, []);
   return (
-    <>
+    <AuthProvider>
       <Outlet />
+      <AuthDialog />
       <Toaster position="bottom-right" />
-    </>
+    </AuthProvider>
   );
 }

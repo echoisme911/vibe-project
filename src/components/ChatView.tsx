@@ -1,26 +1,75 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Plus, Mic, Star, Film, Music as MusicIcon, X, ArrowUp, Loader2, MessageSquareText, Wand2, Sparkles, Download } from "lucide-react";
+import {
+  Plus,
+  Mic,
+  Star,
+  Film,
+  Music as MusicIcon,
+  X,
+  ArrowUp,
+  Loader2,
+  MessageSquareText,
+  Wand2,
+  Sparkles,
+  Download,
+} from "lucide-react";
 import { toast } from "sonner";
-import { chatStore, mvStore, tracksStore, useConversation, type Message, type MessageAttachment } from "@/lib/chat-store";
+import {
+  chatStore,
+  mvStore,
+  tracksStore,
+  useConversation,
+  type Message,
+  type MessageAttachment,
+} from "@/lib/chat-store";
+import { useAuth } from "@/lib/auth-context";
 import { generateMockMusic, generateMockMV, isMVRequest } from "@/lib/music-mock";
 import { isMusicPrompt, generateChatReply } from "@/lib/chat-reply";
 import { TrackCard } from "@/components/TrackCard";
 import { MVCard } from "@/components/MVCard";
 import { NumberedCard } from "@/components/NumberedCard";
 
-
 const STARTERS: { number: number; tag: string; label: string; bpm: number; prompt: string }[] = [
-  { number: 1, tag: "Lo-fi", label: "Late-night Study", bpm: 72, prompt: "Lo-fi hip hop, vinyl crackle, soft piano, rain on window, 72 BPM, late-night study" },
-  { number: 2, tag: "Ambient", label: "Afternoon Café", bpm: 80, prompt: "Chill lo-fi beats, jazzy upright bass, warm tape, brushed drums, 80 BPM, café ambience" },
-  { number: 3, tag: "Synthwave", label: "Neon Highway", bpm: 110, prompt: "Retro synthwave, analog Juno pads, neon arpeggios, 110 BPM, 1980s night drive" },
-  { number: 4, tag: "Hip Hop", label: "Lo-fi Rain", bpm: 90, prompt: "Boom bap hip hop with rain ambience, dusty drum breaks, mellow Rhodes, 90 BPM" },
-  { number: 5, tag: "Jazz", label: "Café Jazz Quartet", bpm: 100, prompt: "Smooth café jazz quartet, warm Rhodes, brushed drums, walking bass, 100 BPM" },
+  {
+    number: 1,
+    tag: "Lo-fi",
+    label: "Late-night Study",
+    bpm: 72,
+    prompt: "Lo-fi hip hop, vinyl crackle, soft piano, rain on window, 72 BPM, late-night study",
+  },
+  {
+    number: 2,
+    tag: "Ambient",
+    label: "Afternoon Café",
+    bpm: 80,
+    prompt:
+      "Chill lo-fi beats, jazzy upright bass, warm tape, brushed drums, 80 BPM, café ambience",
+  },
+  {
+    number: 3,
+    tag: "Synthwave",
+    label: "Neon Highway",
+    bpm: 110,
+    prompt: "Retro synthwave, analog Juno pads, neon arpeggios, 110 BPM, 1980s night drive",
+  },
+  {
+    number: 4,
+    tag: "Hip Hop",
+    label: "Lo-fi Rain",
+    bpm: 90,
+    prompt: "Boom bap hip hop with rain ambience, dusty drum breaks, mellow Rhodes, 90 BPM",
+  },
+  {
+    number: 5,
+    tag: "Jazz",
+    label: "Café Jazz Quartet",
+    bpm: 100,
+    prompt: "Smooth café jazz quartet, warm Rhodes, brushed drums, walking bass, 100 BPM",
+  },
 ];
 
 const CHIPS = ["Lo-fi hip hop", "rain", "synthwave", "ambient", "cinematic"];
-
-
 
 interface ChatViewProps {
   conversationId?: string;
@@ -31,10 +80,17 @@ interface ChatViewProps {
   emptyTopOffset?: string;
 }
 
-export function ChatView({ conversationId, emptyKicker, emptyTitle, emptySubtitle, hideStarters, emptyTopOffset }: ChatViewProps) {
+export function ChatView({
+  conversationId,
+  emptyKicker,
+  emptyTitle,
+  emptySubtitle,
+  hideStarters,
+  emptyTopOffset,
+}: ChatViewProps) {
   const navigate = useNavigate();
   const conv = useConversation(conversationId);
-
+  const { requireAuth } = useAuth();
 
   const [input, setInput] = useState("");
   const [attachment, setAttachment] = useState<MessageAttachment | null>(null);
@@ -59,6 +115,7 @@ export function ChatView({ conversationId, emptyKicker, emptyTitle, emptySubtitl
     const text = input.trim();
     // Allow sending if either text or attachment is present.
     if ((!text && !attachment) || pending) return;
+    if (!requireAuth("login")) return;
     const sentAttachment = attachment;
     setInput("");
     setAttachment(null);
@@ -86,8 +143,7 @@ export function ChatView({ conversationId, emptyKicker, emptyTitle, emptySubtitl
     chatStore.appendMessage(convId, userMsg);
 
     // Decide intent first so we can show the right pending state.
-    const wantsMV =
-      sentAttachment?.kind === "video" || (!sentAttachment && isMVRequest(text));
+    const wantsMV = sentAttachment?.kind === "video" || (!sentAttachment && isMVRequest(text));
     const wantsMusic = !!sentAttachment || wantsMV || (text.length > 0 && isMusicPrompt(text));
 
     setPending(wantsMusic ? "generate" : "chat");
@@ -154,8 +210,7 @@ export function ChatView({ conversationId, emptyKicker, emptyTitle, emptySubtitl
               aria-hidden
               className="pointer-events-none fixed inset-0 -z-0 opacity-[0.35]"
               style={{
-                backgroundImage:
-                  "radial-gradient(var(--dot-color) 1px, transparent 1px)",
+                backgroundImage: "radial-gradient(var(--dot-color) 1px, transparent 1px)",
                 backgroundSize: "22px 22px",
                 maskImage:
                   "radial-gradient(ellipse 100% 80% at 50% 40%, black 30%, transparent 90%)",
@@ -163,10 +218,22 @@ export function ChatView({ conversationId, emptyKicker, emptyTitle, emptySubtitl
                   "radial-gradient(ellipse 100% 80% at 50% 40%, black 30%, transparent 90%)",
               }}
             />
-            <div aria-hidden className="pointer-events-none fixed left-[7%] top-[18%] hidden lg:block size-2 rounded-full bg-[var(--accent-orange)] opacity-70 -z-0" />
-            <div aria-hidden className="pointer-events-none fixed right-[10%] top-[24%] hidden lg:block size-3 rounded-full border border-[var(--accent-orange)] -z-0" />
-            <div aria-hidden className="pointer-events-none fixed left-[12%] bottom-[28%] hidden lg:block size-1.5 rounded-full bg-foreground/40 -z-0" />
-            <div aria-hidden className="pointer-events-none fixed right-[6%] bottom-[34%] hidden lg:block size-2 rounded-full bg-[#6366f1]/60 -z-0" />
+            <div
+              aria-hidden
+              className="pointer-events-none fixed left-[7%] top-[18%] hidden lg:block size-2 rounded-full bg-[var(--accent-orange)] opacity-70 -z-0"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none fixed right-[10%] top-[24%] hidden lg:block size-3 rounded-full border border-[var(--accent-orange)] -z-0"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none fixed left-[12%] bottom-[28%] hidden lg:block size-1.5 rounded-full bg-foreground/40 -z-0"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none fixed right-[6%] bottom-[34%] hidden lg:block size-2 rounded-full bg-[#6366f1]/60 -z-0"
+            />
           </>
         )}
         {isEmpty ? (
@@ -174,8 +241,6 @@ export function ChatView({ conversationId, emptyKicker, emptyTitle, emptySubtitl
             className={`relative px-6 md:px-10 pb-20 overflow-hidden ${emptyTopOffset ? "" : "pt-14 md:pt-20"}`}
             style={emptyTopOffset ? { paddingTop: emptyTopOffset } : undefined}
           >
-
-
             {/* Background decoration — warm radial + secondary blob + dot grid */}
             <div
               aria-hidden
@@ -189,8 +254,7 @@ export function ChatView({ conversationId, emptyKicker, emptyTitle, emptySubtitl
               aria-hidden
               className="absolute inset-0 pointer-events-none opacity-[0.35]"
               style={{
-                backgroundImage:
-                  "radial-gradient(var(--dot-color) 1px, transparent 1px)",
+                backgroundImage: "radial-gradient(var(--dot-color) 1px, transparent 1px)",
                 backgroundSize: "22px 22px",
                 maskImage:
                   "radial-gradient(ellipse 80% 60% at 50% 30%, black 40%, transparent 90%)",
@@ -199,81 +263,93 @@ export function ChatView({ conversationId, emptyKicker, emptyTitle, emptySubtitl
               }}
             />
             {/* Decorative floating shapes */}
-            <div aria-hidden className="absolute left-[6%] top-[22%] hidden lg:block size-2 rounded-full bg-[var(--accent-orange)] opacity-70" />
-            <div aria-hidden className="absolute right-[8%] top-[16%] hidden lg:block size-3 rounded-full border border-[var(--accent-orange)]" />
-            <div aria-hidden className="absolute right-[14%] top-[44%] hidden lg:block size-1.5 rounded-full bg-foreground/40" />
+            <div
+              aria-hidden
+              className="absolute left-[6%] top-[22%] hidden lg:block size-2 rounded-full bg-[var(--accent-orange)] opacity-70"
+            />
+            <div
+              aria-hidden
+              className="absolute right-[8%] top-[16%] hidden lg:block size-3 rounded-full border border-[var(--accent-orange)]"
+            />
+            <div
+              aria-hidden
+              className="absolute right-[14%] top-[44%] hidden lg:block size-1.5 rounded-full bg-foreground/40"
+            />
 
-          <div className="relative max-w-[980px] mx-auto w-full flex flex-col items-center text-center">
-            {emptyKicker && (
-              <span className="inline-flex items-center gap-1.5 mb-5 rounded-full bg-foreground text-background px-3 h-7 text-[11px] font-medium tracking-[0.08em] uppercase">
-                <span className="size-1.5 rounded-full bg-[var(--accent-orange)]" />
-                {emptyKicker}
-              </span>
-            )}
-            <h1 className="display-hero">
-              {emptyTitle ?? (
-                <>
-                  Create the <span className="text-[var(--accent-orange)]">sound</span><br />
-                  you imagine.
-                </>
+            <div className="relative max-w-[980px] mx-auto w-full flex flex-col items-center text-center">
+              {emptyKicker && (
+                <span className="inline-flex items-center gap-1.5 mb-5 rounded-full bg-foreground text-background px-3 h-7 text-[11px] font-medium tracking-[0.08em] uppercase">
+                  <span className="size-1.5 rounded-full bg-[var(--accent-orange)]" />
+                  {emptyKicker}
+                </span>
               )}
-            </h1>
-            <p className="text-[14px] md:text-[15px] text-muted-foreground mt-5 mb-9 max-w-lg leading-relaxed">
-              {emptySubtitle ?? "Describe a sound, a mood, or attach a reference. Vibe Studio composes the rest."}
-            </p>
+              <h1 className="display-hero">
+                {emptyTitle ?? (
+                  <>
+                    Create the <span className="text-[var(--accent-orange)]">sound</span>
+                    <br />
+                    you imagine.
+                  </>
+                )}
+              </h1>
+              <p className="text-[14px] md:text-[15px] text-muted-foreground mt-5 mb-9 max-w-lg leading-relaxed">
+                {emptySubtitle ??
+                  "Describe a sound, a mood, or attach a reference. Vibe Studio composes the rest."}
+              </p>
 
-            <div className="w-full max-w-3xl mx-auto [&>div]:max-w-none">
-              <Composer
-                input={input}
-                setInput={setInput}
-                attachment={attachment}
-                setAttachment={setAttachment}
-                send={send}
-                pending={!!pending}
-              />
-            </div>
-            <div className="mt-5 flex items-center justify-center gap-x-5 gap-y-2 flex-wrap text-[12px] text-muted-foreground">
-              {CHIPS.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setInput(input ? `${input}, ${t}` : t)}
-                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
-                >
-                  <span className="size-1 rounded-full bg-[var(--accent-orange)]" />
-                  {t}
-                </button>
-              ))}
-            </div>
-
-            {!hideStarters && (
-              <div className="mt-20 w-full text-left">
-                <div className="mb-5 flex items-baseline justify-between">
-                  <h2 className="font-display text-[17px] font-medium tracking-[-0.015em]">Starters</h2>
-                  <span className="tech-label">tap to fill the prompt</span>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                  {STARTERS.map((s) => (
-                    <NumberedCard
-                      key={s.number}
-                      number={s.number}
-                      tag={s.tag}
-                      label={s.label}
-                      bpm={s.bpm}
-                      seed={s.label}
-                      onClick={() => setInput(s.prompt)}
-                    />
-                  ))}
-                </div>
+              <div className="w-full max-w-3xl mx-auto [&>div]:max-w-none">
+                <Composer
+                  input={input}
+                  setInput={setInput}
+                  attachment={attachment}
+                  setAttachment={setAttachment}
+                  send={send}
+                  pending={!!pending}
+                />
               </div>
-            )}
+              <div className="mt-5 flex items-center justify-center gap-2.5 flex-wrap text-[12px] text-muted-foreground">
+                {CHIPS.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setInput(input ? `${input}, ${t}` : t)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/80 bg-card/80 px-3 shadow-[0_1px_2px_rgb(0_0_0/0.02)] transition-[border-color,color,background-color,transform] hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-background hover:text-foreground"
+                  >
+                    <span className="size-1.5 rounded-full bg-[var(--accent-orange)]/80" />
+                    {t}
+                  </button>
+                ))}
+              </div>
+
+              {!hideStarters && (
+                <div className="mt-18 md:mt-20 w-full text-left">
+                  <div className="mb-5 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                      <h2 className="font-display text-[18px] font-medium tracking-[-0.015em]">
+                        Starters
+                      </h2>
+                      <p className="mt-1 text-[12px] text-muted-foreground">
+                        Curated prompts with ready-made rhythm and mood.
+                      </p>
+                    </div>
+                    <span className="tech-label">tap to fill the prompt</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                    {STARTERS.map((s) => (
+                      <NumberedCard
+                        key={s.number}
+                        number={s.number}
+                        tag={s.tag}
+                        label={s.label}
+                        bpm={s.bpm}
+                        seed={s.label}
+                        onClick={() => setInput(s.prompt)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-
-          </div>
-
-
-
-
-
         ) : (
           <div className="relative max-w-[760px] mx-auto px-6 pt-10 pb-44 flex flex-col gap-6">
             {conv!.messages.map((m) => (
@@ -287,7 +363,11 @@ export function ChatView({ conversationId, emptyKicker, emptyTitle, emptySubtitl
       {!isEmpty && (
         <div
           className="fixed left-0 right-0 z-30 px-4 md:px-6 pt-8 md:left-[var(--sidebar-width,220px)] pointer-events-none transition-[left,right] duration-200"
-          style={{ bottom: "var(--app-bottom-offset, 0px)", right: "var(--app-right-offset, 0px)", paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+          style={{
+            bottom: "var(--app-bottom-offset, 0px)",
+            right: "var(--app-right-offset, 0px)",
+            paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+          }}
         >
           {/* Soft fade so messages don't bleed into the composer */}
           <div
@@ -425,7 +505,11 @@ function Composer({
         }}
         rows={1}
         aria-label="Describe the music you want to generate"
-        placeholder={attachment ? "Add direction for the style…" : "Describe a vibe, e.g. \u201Clo-fi hip hop with rain\u201D"}
+        placeholder={
+          attachment
+            ? "Add direction for the style…"
+            : "Describe a vibe, e.g. \u201Clo-fi hip hop with rain\u201D"
+        }
         className="w-full bg-transparent outline-none font-sans text-[15px] placeholder:text-muted-foreground py-2 px-2 resize-none min-h-[40px] max-h-40 overflow-y-auto"
       />
 
@@ -448,7 +532,7 @@ function Composer({
             onClick={handlePick}
             aria-label="Attach audio or video"
             title="Attach audio or video"
-            className="size-9 grid place-items-center rounded-md hover:bg-[var(--chip-bg)] text-muted-foreground hover:text-foreground transition-colors"
+            className="hidden size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-[var(--chip-bg)] hover:text-foreground"
           >
             <Plus className="size-4" strokeWidth={1.75} />
           </button>
@@ -468,7 +552,9 @@ function Composer({
           aria-label={pending ? "Generating" : "Send"}
           className="size-10 grid place-items-center rounded-full bg-[var(--accent-orange)] text-white hover:opacity-90 transition-opacity disabled:opacity-40"
         >
-          {pending ? <Loader2 className="size-4 animate-spin" /> : (
+          {pending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
             <ArrowUp className="size-4" strokeWidth={2.25} />
           )}
         </button>
@@ -522,10 +608,16 @@ function AttachmentPreview({ attachment }: { attachment: MessageAttachment }) {
     <div className="border border-border bg-background overflow-hidden max-w-sm w-full">
       <div className="flex items-center gap-3 p-3">
         <div className="size-10 shrink-0 bg-foreground text-background grid place-items-center">
-          {isAudio ? <MusicIcon className="size-4" strokeWidth={1.5} /> : <Film className="size-4" strokeWidth={1.5} />}
+          {isAudio ? (
+            <MusicIcon className="size-4" strokeWidth={1.5} />
+          ) : (
+            <Film className="size-4" strokeWidth={1.5} />
+          )}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-[13px] font-medium truncate font-display tracking-tight">{attachment.name}</div>
+          <div className="text-[13px] font-medium truncate font-display tracking-tight">
+            {attachment.name}
+          </div>
           <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
             {isAudio ? "Audio" : "Video"}
             {attachment.durationSec ? ` · ${Math.round(attachment.durationSec)}s` : ""}
@@ -558,18 +650,35 @@ function PendingSkeleton() {
           <span className="relative inline-flex size-1.5 rounded-full bg-[var(--accent-orange)]" />
         </span>
         <span className="font-medium text-foreground/70">Composing</span>
-        <span className="text-muted-foreground/50 tracking-normal normal-case">rendering your track</span>
+        <span className="text-muted-foreground/50 tracking-normal normal-case">
+          rendering your track
+        </span>
       </div>
 
       {/* Card — paper, hairline, no dot noise */}
       <div className="relative rounded-[14px] border border-border/80 bg-card p-5 flex gap-5 items-stretch overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.02),0_8px_28px_rgb(0_0_0/0.04)]">
         {/* Cover — soft warm gradient, slow breathing shimmer */}
-        <div className="relative size-24 rounded-[10px] shrink-0 overflow-hidden ring-1 ring-black/[0.06]"
-             style={{ background: "linear-gradient(140deg, oklch(0.86 0.09 65), oklch(0.7 0.14 45) 55%, oklch(0.55 0.16 30))" }}>
-          <div className="absolute inset-0"
-               style={{ background: "radial-gradient(circle at 28% 22%, rgba(255,255,255,0.5), transparent 60%)" }} />
-          <div className="absolute inset-0 -translate-x-full animate-[shimmer_2.6s_ease-in-out_infinite]"
-               style={{ background: "linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%)" }} />
+        <div
+          className="relative size-24 rounded-[10px] shrink-0 overflow-hidden ring-1 ring-black/[0.06]"
+          style={{
+            background:
+              "linear-gradient(140deg, oklch(0.86 0.09 65), oklch(0.7 0.14 45) 55%, oklch(0.55 0.16 30))",
+          }}
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 28% 22%, rgba(255,255,255,0.5), transparent 60%)",
+            }}
+          />
+          <div
+            className="absolute inset-0 -translate-x-full animate-[shimmer_2.6s_ease-in-out_infinite]"
+            style={{
+              background:
+                "linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%)",
+            }}
+          />
           {/* Concentric vinyl rings */}
           <div className="absolute inset-0 grid place-items-center">
             <div className="size-12 rounded-full border border-white/25" />
@@ -586,8 +695,12 @@ function PendingSkeleton() {
           {/* Title/meta lines */}
           <div className="flex flex-col gap-2">
             <div className="h-3 w-2/5 rounded-full bg-foreground/[0.07] overflow-hidden relative">
-              <div className="absolute inset-0 -translate-x-full animate-[shimmer_2.2s_ease-in-out_infinite]"
-                   style={{ background: "linear-gradient(90deg, transparent, rgba(0,0,0,0.06), transparent)" }} />
+              <div
+                className="absolute inset-0 -translate-x-full animate-[shimmer_2.2s_ease-in-out_infinite]"
+                style={{
+                  background: "linear-gradient(90deg, transparent, rgba(0,0,0,0.06), transparent)",
+                }}
+              />
             </div>
             <div className="flex items-center gap-2">
               <div className="h-2 w-16 rounded-full bg-foreground/[0.05]" />
@@ -628,15 +741,20 @@ function PendingSkeleton() {
 function renderMarkdownLite(text: string) {
   return text.split("\n").map((line, i) => {
     const bullet = line.startsWith("- ");
-    const content = (bullet ? line.slice(2) : line).split(/(\*\*[^*]+\*\*)/g).map((part, j) =>
-      part.startsWith("**") && part.endsWith("**") ? (
-        <strong key={j}>{part.slice(2, -2)}</strong>
-      ) : (
-        <span key={j}>{part}</span>
-      ),
-    );
+    const content = (bullet ? line.slice(2) : line)
+      .split(/(\*\*[^*]+\*\*)/g)
+      .map((part, j) =>
+        part.startsWith("**") && part.endsWith("**") ? (
+          <strong key={j}>{part.slice(2, -2)}</strong>
+        ) : (
+          <span key={j}>{part}</span>
+        ),
+      );
     return (
-      <div key={i} className={bullet ? "pl-4 relative before:content-['•'] before:absolute before:left-1" : ""}>
+      <div
+        key={i}
+        className={bullet ? "pl-4 relative before:content-['•'] before:absolute before:left-1" : ""}
+      >
         {content || <br />}
       </div>
     );
